@@ -9,14 +9,17 @@ export function signToken(user) {
   });
 }
 
+
 export function setAuthCookie(res, token) {
   res.cookie('token', token, {
     httpOnly: true,
     sameSite: 'none',
-    secure: env.cookieSecure,
+    secure: true,
     maxAge: env.jwtExpiresDays * 24 * 60 * 60 * 1000,
+    path: '/',
   });
 }
+
 
 export const clearAuthCookie = (res) =>
   res.clearCookie('token', { httpOnly: true, sameSite: 'lax', secure: env.cookieSecure });
