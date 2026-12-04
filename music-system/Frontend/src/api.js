@@ -1,4 +1,9 @@
 // Thin fetch wrapper. Auth lives in an httpOnly cookie, so every call sends credentials.
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '');
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -22,17 +27,30 @@ async function request(path, { method = 'GET', body, form } = {}) {
   }
   let res;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: payload, credentials: 'include' });
+    
+    
+    res = await fetch(`${API_BASE_URL}/api${path}`, {
+  method,
+  headers,
+  body: payload,
+  credentials: 'include'
+});
   } catch {
     throw new ApiError('Cannot reach the server. Is the API running?', 0);
   }
-  const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
+
+  const data = res.headers.get('content-type')?.includes('json')
+    ? await res.json()
+    : null;
+
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
       listeners.forEach((fn) => fn());
     }
+
     throw new ApiError(data?.message || `Request failed (${res.status})`, res.status);
   }
+
   return data;
 }
 
@@ -48,7 +66,8 @@ export const api = {
   upload(path, form, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `/api${path}`);
+      // xhr.open('POST', `/api${path}`);
+      xhr.open('POST', `${API_BASE_URL}/api${path}`);
       xhr.withCredentials = true;
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
       xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0));

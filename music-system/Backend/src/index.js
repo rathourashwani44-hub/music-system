@@ -47,7 +47,7 @@ app.use('/uploads/covers', express.static(COVER_DIR, { maxAge: '7d' }));
 app.use('/api', notFound);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const clientDist = path.resolve(__dirname, '../../client/dist');
+const clientDist = path.resolve(__dirname, '../../Frontend/dist');
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
   app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));

@@ -27,3 +27,4 @@ export const COVER_DIR = path.join(env.uploadDir, 'covers');
 if (env.isProd && env.jwtSecret === 'dev-only-secret-change-me') {
   console.warn('WARNING: set a strong JWT_SECRET in production.');
 }
+
