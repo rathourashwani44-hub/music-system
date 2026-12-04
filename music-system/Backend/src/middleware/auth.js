@@ -12,7 +12,7 @@ export function signToken(user) {
 export function setAuthCookie(res, token) {
   res.cookie('token', token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: 'none',
     secure: env.cookieSecure,
     maxAge: env.jwtExpiresDays * 24 * 60 * 60 * 1000,
   });
