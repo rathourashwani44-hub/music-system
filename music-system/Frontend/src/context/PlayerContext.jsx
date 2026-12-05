@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api.js';
+import { api, mediaUrl } from '../api.js';
 
 const PlayerContext = createContext(null);
 export const usePlayer = () => useContext(PlayerContext);
@@ -19,8 +19,8 @@ export function PlayerProvider({ children }) {
   const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(() => Number(localStorage.getItem('volume') ?? 0.8));
   const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState('off'); 
-  const [playsVersion, setPlaysVersion] = useState(0); 
+  const [repeat, setRepeat] = useState('off');
+  const [playsVersion, setPlaysVersion] = useState(0);
   const [error, setError] = useState('');
 
   const current = queue[index] || null;
@@ -31,20 +31,23 @@ export function PlayerProvider({ children }) {
   const loadAndPlay = useCallback(
     (song) => {
       setError('');
-      audio.src = song.streamUrl;
+      audio.crossOrigin = 'use-credentials';
+      audio.src = mediaUrl(song.streamUrl);
       setTime(0);
       setDuration(song.duration || 0);
       audio.play().catch(() => setPlaying(false));
       api
         .post(`/songs/${song._id}/play`)
         .then(() => setPlaysVersion((v) => v + 1))
-        .catch(() => {});
+        .catch(() => { });
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: song.title,
           artist: song.artist,
           album: song.album?.title || '',
-          artwork: song.coverUrl ? [{ src: song.coverUrl, sizes: '512x512' }] : [],
+          artwork: song.coverUrl
+            ? [{ src: mediaUrl(song.coverUrl), sizes: '512x512' }]
+            : [],
         });
       }
     },
@@ -77,7 +80,7 @@ export function PlayerProvider({ children }) {
       }
       if (i < q.length - 1) return goTo(i + 1);
       if (rp === 'all' || !auto) return goTo(0);
-      setPlaying(false); 
+      setPlaying(false);
     },
     [audio, goTo]
   );
@@ -112,7 +115,7 @@ export function PlayerProvider({ children }) {
 
   const toggle = useCallback(() => {
     if (!audio.src) return;
-    if (audio.paused) audio.play().catch(() => {});
+    if (audio.paused) audio.play().catch(() => { });
     else audio.pause();
   }, [audio]);
 
