@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'reac
 import { Search, Bell, ChevronDown, LogOut, Play } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePlayer } from '../context/PlayerContext.jsx';
-import { api, timeAgo } from '../api.js';
+import { api, timeAgo, mediaUrl } from '../api.js';
 import Cover from './Cover.jsx';
 import Player from './Player.jsx';
 
@@ -141,7 +141,7 @@ export default function Layout() {
   return (
     <div className={`app ${current ? 'has-player' : ''}`}>
       <div className="app-bg" aria-hidden="true">
-        {bg && <img key={bg} src={bg} alt="" />}
+        {bg && <img key={bg} src={mediaUrl(bg)} alt="" />}
       </div>
       <header className="topbar">
         <SearchBox />

@@ -4,6 +4,16 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || ''
 ).replace(/\/$/, '');
 
+// Auth token: the httpOnly cookie is blocked on many phones (cross-site cookies, Vercel -> Render),
+// so the JWT is also kept here and sent as "Authorization: Bearer ...".
+const TOKEN_KEY = 'ms_token';
+export const getToken = () => {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+};
+export const setToken = (t) => {
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
+};
+
 export const mediaUrl = (path) => {
   if (!path) return '';
 
@@ -12,12 +22,14 @@ export const mediaUrl = (path) => {
     return path;
   }
 
-  if (!API_BASE_URL) {
-    console.error('VITE_API_URL is not configured');
-    return path;
-  }
+  return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+};
 
-  return new URL(path, `${API_BASE_URL}/`).href;
+// <audio> cannot send headers, so the stream URL carries the token in the query string.
+export const streamUrl = (path) => {
+  const url = mediaUrl(path);
+  const t = getToken();
+  return t ? `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(t)}` : url;
 };
 
 export class ApiError extends Error {
@@ -35,6 +47,8 @@ export const onUnauthorized = (fn) => {
 
 async function request(path, { method = 'GET', body, form } = {}) {
   const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   let payload;
   if (form) payload = form;
   else if (body !== undefined) {
@@ -52,7 +66,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
   credentials: 'include'
 });
   } catch {
-    throw new ApiError('Cannot reach the server. Is the API running?', 0);
+    throw new ApiError('Cannot reach the server. If it was idle, wait ~30 seconds and try again.', 0);
   }
 
   const data = res.headers.get('content-type')?.includes('json')
@@ -61,6 +75,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+      setToken('');
       listeners.forEach((fn) => fn());
     }
 
@@ -85,8 +100,12 @@ export const api = {
       // xhr.open('POST', `/api${path}`);
       xhr.open('POST', `${API_BASE_URL}/api${path}`);
       xhr.withCredentials = true;
+      const token = getToken();
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.timeout = 10 * 60 * 1000;
+      xhr.ontimeout = () => reject(new ApiError('Upload timed out. Try a smaller file or a better connection.', 0));
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
-      xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0));
+      xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection (the server may be waking up – try again).', 0));
       xhr.onload = () => {
         let data = null;
         try {
@@ -94,6 +113,7 @@ export const api = {
         } catch {
           /* non-json */
         }
+        if (xhr.status === 401) { setToken(''); listeners.forEach((fn) => fn()); }
         if (xhr.status >= 200 && xhr.status < 300) resolve(data);
         else reject(new ApiError(data?.message || `Upload failed (${xhr.status})`, xhr.status));
       };

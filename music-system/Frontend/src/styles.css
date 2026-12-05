@@ -19,6 +19,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img { max-width: 100%; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -47,7 +51,7 @@ input, select { font: inherit; color: inherit; }
 .glass-strong { background: var(--strong); backdrop-filter: blur(34px) saturate(1.4); -webkit-backdrop-filter: blur(34px) saturate(1.4); border: 1px solid var(--glass-line); }
 
 /* ---------- App shell ---------- */
-.app { position: relative; min-height: 100vh; padding: 20px 28px 40px; }
+.app { position: relative; min-height: 100vh; min-height: 100dvh; padding: 20px 28px 40px; padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); }
 .app.has-player { padding-bottom: 140px; }
 .app-bg {
   position: fixed; inset: 0; z-index: -1; overflow: hidden;
@@ -102,7 +106,7 @@ input, select { font: inherit; color: inherit; }
 
 /* ---------- Home ---------- */
 .home { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.home-side { display: flex; flex-direction: column; gap: 22px; }
+.home-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .panel { border-radius: 38px; padding: 26px; }
 .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; padding: 0 6px; }
 .panel-head h2 { font-size: 21px; }
@@ -234,6 +238,7 @@ input, select { font: inherit; color: inherit; }
 .select-wrap select { appearance: none; padding-right: 30px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 .select-wrap option { color: #111; }
 .select-wrap.compact select { padding: 7px 28px 7px 12px; font-size: 14px; }
+.glass-input::placeholder { color: var(--muted); opacity: 1; }
 .glass-input:focus, .select-wrap select:focus { border-color: rgba(255, 255, 255, 0.6); }
 .glass-input.big { font-size: 26px; font-family: var(--font-head); padding: 8px 16px; }
 .inline-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -326,7 +331,7 @@ input[type='range']::-moz-range-thumb { width: 13px; height: 13px; border: 0; bo
 @keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Auth screens ---------- */
-.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0e1317; }
+.auth-page { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #0e1317; }
 .auth-card { position: relative; width: min(1240px, 100%); height: min(720px, calc(100vh - 48px)); min-height: 600px; border-radius: 30px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.7); isolation: isolate; }
 .bridge-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .auth-intro { align-self: end; padding: 0 56px 90px; }
@@ -357,46 +362,178 @@ input[type='range']::-moz-range-thumb { width: 13px; height: 13px; border: 0; bo
 .text-link { font-size: 18px; color: #fff; text-underline-offset: 5px; }
 .auth-panel .form-error { margin-top: 8px; }
 
-/* ---------- Responsive ---------- */
+/* ---------- Responsive ----------
+   Breakpoints:  desktop > 1280 | small laptop <= 1280 | iPad landscape <= 1100 | iPad portrait <= 900
+                 large phone <= 640 | small phone <= 400                                           */
+.hide-md, .hide-sm { }
+
+/* small laptops */
 @media (max-width: 1280px) {
-  .home { grid-template-columns: 1fr; }
-  .home-side { display: grid; grid-template-columns: 1fr 1fr; }
+  .home { grid-template-columns: minmax(0, 1fr); }
+  .home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel-scroll { max-height: 400px; }
   .tabs a { padding: 13px 18px; font-size: 16px; }
+  .hero { height: 500px; }
 }
+
+/* iPad landscape / small laptops */
 @media (max-width: 1100px) {
-  .topbar { flex-wrap: wrap; }
+  .topbar { flex-wrap: wrap; gap: 12px; }
   .search { flex: 1 1 100%; order: -1; }
   .tabs { order: 3; flex: 1 1 100%; justify-content: flex-start; }
   .topbar .dropdown-wrap:last-child { margin-left: auto; }
   .hero-art { display: none; }
   .hero-body { width: calc(100% - 80px); }
+  .card-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+  .player { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 14px; }
+  .volume { width: 80px; }
 }
+
+/* iPad portrait */
+@media (max-width: 900px) {
+  .hide-md { display: none; }
+  .panel { border-radius: 30px; }
+  .page-head h1 { font-size: 32px; }
+  .album-head h1 { font-size: 32px; }
+  .album-hero-cover { width: 170px; height: 170px; }
+}
+
+/* tablets portrait + phones */
 @media (max-width: 820px) {
-  .app { padding: 14px 14px 30px; }
-  .home-side { grid-template-columns: 1fr; }
-  .hero { height: 520px; border-radius: 34px; }
-  .hero-body { left: 24px; bottom: 100px; width: calc(100% - 48px); }
-  .hero-nav { right: 24px; bottom: 24px; }
-  .song-row { grid-template-columns: 38px minmax(0, 1fr) 38px 38px; }
+  .app { padding: 12px max(12px, env(safe-area-inset-right)) 28px max(12px, env(safe-area-inset-left)); }
+  .home-side { grid-template-columns: minmax(0, 1fr); }
+  .topbar { margin-bottom: 16px; gap: 10px; }
+  .search { flex: 1 1 0; min-width: 0; order: 0; height: 50px; padding: 0 16px; }
+  .topbar .dropdown-wrap:last-child { margin-left: 0; }
+  .round-btn { width: 50px; height: 50px; }
+  .user-btn { height: 50px; padding: 0 10px 0 6px; }
+  .user-meta { display: none; }
+
+  /* nav becomes a swipeable pill row */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 4px; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; padding: 11px 18px; font-size: 15px; }
+
+  /* hero: content flows instead of being absolutely positioned (prevents overlap on small screens) */
+  .hero { height: auto; min-height: 440px; display: flex; align-items: flex-end; border-radius: 30px; }
+  .chip.trending { top: 16px; left: 18px; }
+  .hero-body { position: relative; left: auto; bottom: auto; width: 100%; padding: 90px 22px 84px; }
+  .hero-nav { right: 18px; bottom: 18px; }
+  .hero h1 { font-size: clamp(28px, 7vw, 40px); }
+
+  .song-row { grid-template-columns: 38px minmax(0, 1fr) 38px 38px; gap: 8px; padding: 8px 6px; }
   .row-album, .row-time { display: none; }
   .form-grid { grid-template-columns: 1fr; }
-  .panel { padding: 18px; border-radius: 30px; }
-  .player { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 10px 16px; border-radius: 26px; }
+  .panel { padding: 18px; border-radius: 26px; }
+  .filters { gap: 10px; }
+  .filters .glass-input { flex: 1 1 100%; }
+
+  /* touch friendly sizes, 16px stops iOS Safari zooming into inputs */
+  .glass-input, .select-wrap select, .lbl .glass-input, .menu-new input { font-size: 16px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .btn-white, .btn-outline { height: 50px; padding: 0 26px; font-size: 17px; }
+
+  /* mini player */
+  .player { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(8px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 10px 14px; border-radius: 24px; }
   .player-center { grid-column: 1 / -1; grid-row: 2; }
   .player-extra { grid-row: 1; grid-column: 2; }
+  .player-cover { width: 48px; height: 48px; border-radius: 12px; }
   .volume { display: none; }
-  .app.has-player { padding-bottom: 190px; }
-  .toasts { bottom: 190px; }
-  .queue { right: -8px; width: calc(100vw - 32px); }
-  .user-meta { display: none; }
-  .user-btn { padding: 0 12px 0 8px; }
-  .auth-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: calc(100vh - 48px); }
-  .auth-intro { padding: 44px 28px 24px; align-self: start; }
-  .auth-intro p { font-size: 16px; }
-  .auth-panel { padding: 28px; }
-  .auth-panel h2 { font-size: 34px; }
+  .seek input { height: 6px; }
+  input[type='range']::-webkit-slider-thumb { width: 18px; height: 18px; }
+  input[type='range']::-moz-range-thumb { width: 18px; height: 18px; }
+  .app.has-player { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
+  .toasts { bottom: calc(190px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); }
+  .toast { border-radius: 18px; text-align: center; }
+  .queue { position: fixed; left: 8px; right: 8px; width: auto; bottom: calc(190px + env(safe-area-inset-bottom)); max-height: 50vh; max-height: 50dvh; }
+
+  /* dropdowns never overflow the screen */
+  .dropdown { position: fixed; left: 12px; right: 12px; top: 74px; min-width: 0; width: auto; }
+  .notif { width: auto; }
+
+  /* tables: drop secondary columns, keep scroll as safety net */
+  .hide-sm { display: none; }
+  .cell-song { min-width: 0; }
+  .table { font-size: 14px; }
+  .table th, .table td { padding: 10px 8px; }
+
+  .album-head { padding: 20px; gap: 18px; border-radius: 28px; }
+  .menu { max-width: calc(100vw - 24px); }
+
+  /* auth */
+  .auth-page { padding: 12px; }
+  .auth-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); border-radius: 24px; }
+  .auth-intro { padding: 40px 26px 20px; align-self: start; }
+  .auth-intro p { font-size: 16px; margin-top: 14px; }
+  .auth-panel { padding: 26px; }
+  .auth-panel h2 { font-size: 32px; }
 }
+
+/* phones */
+@media (max-width: 640px) {
+  body { font-size: 14.5px; }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .song-card { border-radius: 24px; }
+  .card-body { left: 14px; right: 14px; bottom: 14px; }
+  .card-body h3 { font-size: 17px; }
+  .card-body p { padding-right: 46px; }
+  .play-fab { width: 44px; height: 44px; right: 12px; bottom: 12px; }
+  .card-menu { top: 10px; right: 10px; }
+  .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pl-card { padding: 12px; border-radius: 24px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .stat { padding: 16px; border-radius: 22px; }
+  .stat strong { font-size: 26px; }
+  .row-head h2 { font-size: 22px; }
+  .page-head h1 { font-size: 28px; }
+  .panel-head h2, .studio-form h2, .panel > h2, .filters h2 { font-size: 18px; }
+  .album-head { flex-direction: column; align-items: center; text-align: center; }
+  .album-head > div { align-items: center; }
+  .album-hero-cover { width: 190px; height: 190px; }
+  .album-head h1 { font-size: 28px; }
+  .album-tile { width: 128px; }
+  .hero { min-height: 420px; }
+  .hero p { font-size: 14px; }
+  .hero-actions .btn-white, .hero-actions .btn-outline { height: 46px; padding: 0 20px; font-size: 16px; }
+  .round-outline { width: 46px; height: 46px; }
+  .tile { border-radius: 22px; }
+  .modal-back { padding: 12px; align-items: end; }
+  .modal { border-radius: 26px 26px 20px 20px; padding: 20px; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn-white, .modal-actions .btn-outline { width: 100%; }
+  .studio-form .btn-white { align-self: stretch; }
+  .auth-actions { gap: 20px; }
+  .field input { font-size: 18px; }
+  .check { font-size: 15px; gap: 12px; }
+  .pill-btn { padding: 12px 28px; font-size: 17px; }
+}
+
+/* very small phones (iPhone SE, 320-380px) */
+@media (max-width: 400px) {
+  .card-grid, .pl-grid { gap: 10px; }
+  .card-body h3 { font-size: 15px; }
+  .row-cover { width: 40px; height: 40px; }
+  .controls { gap: 2px; }
+  .controls .icon-btn { width: 38px; height: 38px; }
+  .tabs a { padding: 10px 14px; font-size: 14px; }
+  .auth-panel { padding: 20px; }
+  .auth-panel h2 { font-size: 28px; }
+}
+
+/* touch devices have no hover: always show the play icon on rows */
+@media (hover: none) {
+  .song-row:hover .row-index { display: grid; }
+  .song-row:hover .row-icon { display: none; }
+  .song-card:hover, .tile:hover, .album-tile:hover .album-cover { transform: none; }
+}
+
+/* short landscape phones */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero { min-height: 360px; }
+  .app.has-player { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .auth-card { min-height: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

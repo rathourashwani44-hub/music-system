@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import path from 'node:path';
-import fs from 'node:fs';
 import mongoose from 'mongoose';
 import Song from '../models/Song.js';
 import Album from '../models/Album.js';
@@ -9,8 +8,8 @@ import Playlist from '../models/Playlist.js';
 import { protect, authorize, canManage } from '../middleware/auth.js';
 import { uploadSongFiles, uploadCoverOnly, audioMimeFor } from '../middleware/upload.js';
 import { asyncHandler, HttpError } from '../utils/asyncHandler.js';
-import { AUDIO_DIR } from '../config/env.js';
-import { readAudioMeta, removeAudio, removeCover, escapeRegex } from '../utils/media.js';
+import { sendStored } from '../utils/gridfs.js';
+import { removeAudio, removeCover, escapeRegex } from '../utils/media.js';
 
 const router = Router();
 router.use(protect);
@@ -176,11 +175,11 @@ router.get(
   asyncHandler(async (req, res) => {
     const song = await Song.findById(req.params.id).select('audio');
     if (!song) throw new HttpError(404, 'Song not found');
-    const file = path.join(AUDIO_DIR, path.basename(song.audio.filename));
-    if (!fs.existsSync(file)) throw new HttpError(404, 'Audio file is missing on the server');
-    res.setHeader('Content-Type', song.audio.mimetype || audioMimeFor(file));
-    res.setHeader('Cache-Control', 'private, max-age=3600');
-    res.sendFile(file, { acceptRanges: true });
+    const ok = await sendStored(req, res, 'audio', song.audio.filename, {
+      contentType: song.audio.mimetype || audioMimeFor(song.audio.filename),
+      cacheControl: 'private, max-age=3600',
+    });
+    if (!ok) throw new HttpError(404, 'Audio file is missing on the server. Please re-upload this song.');
   })
 );
 
@@ -232,7 +231,7 @@ router.post(
     const coverFile = req.files?.cover?.[0];
     if (!audioFile) throw new HttpError(400, 'Please choose an audio file');
 
-    const meta = await readAudioMeta(audioFile.path);
+    const meta = audioFile.meta || { duration: 0, title: null, artist: null };
     const fallbackTitle = path.basename(audioFile.originalname, path.extname(audioFile.originalname));
     const title = (req.body.title || '').trim() || meta.title || fallbackTitle;
     const artist = (req.body.artist || '').trim() || meta.artist || req.user.username;

@@ -10,25 +10,31 @@ export function signToken(user) {
 }
 
 
+const cookieOpts = () => ({
+  httpOnly: true,
+  // Vercel (frontend) -> Render (API) is cross-site, so the cookie needs SameSite=None; Secure.
+  sameSite: env.crossSiteCookies ? 'none' : 'lax',
+  secure: env.crossSiteCookies,
+  path: '/',
+});
+
 export function setAuthCookie(res, token) {
-  res.cookie('token', token, {
-    httpOnly: true,
-    sameSite: 'none',
-    secure: true,
-    maxAge: env.jwtExpiresDays * 24 * 60 * 60 * 1000,
-    path: '/',
-  });
+  res.cookie('token', token, { ...cookieOpts(), maxAge: env.jwtExpiresDays * 24 * 60 * 60 * 1000 });
 }
 
+export const clearAuthCookie = (res) => res.clearCookie('token', cookieOpts());
 
-export const clearAuthCookie = (res) =>
-  res.clearCookie('token', { httpOnly: true, sameSite: 'lax', secure: env.cookieSecure });
-
+// Many mobile browsers (iOS Safari, Chrome on Android with tracking protection) block third-party
+// cookies, so the frontend also sends the JWT as a Bearer header. <audio> tags cannot set headers,
+// so the stream endpoint (only) accepts it as ?token=.
+const isStreamRequest = (req) => req.method === 'GET' && /\/stream$/.test(req.originalUrl.split('?')[0]);
 
 export const protect = asyncHandler(async (req, _res, next) => {
-  let token = req.cookies?.token;
+  let token;
   const header = req.headers.authorization;
-  if (!token && header?.startsWith('Bearer ')) token = header.slice(7);
+  if (header?.startsWith('Bearer ')) token = header.slice(7);
+  if (!token && isStreamRequest(req) && req.query.token) token = String(req.query.token);
+  if (!token) token = req.cookies?.token;
   if (!token) throw new HttpError(401, 'Please log in to continue');
 
   let decoded;

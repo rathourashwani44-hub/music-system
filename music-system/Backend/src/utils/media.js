@@ -1,23 +1,20 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { parseFile } from 'music-metadata';
-import { AUDIO_DIR, COVER_DIR } from '../config/env.js';
+import { deleteStored } from './gridfs.js';
 
-export async function removeFile(dir, filename) {
-  if (!filename) return;
-  try {
-    await fs.unlink(path.join(dir, path.basename(filename)));
-  } catch {
-   
-  }
-}
-export const removeAudio = (f) => removeFile(AUDIO_DIR, f);
-export const removeCover = (f) => removeFile(COVER_DIR, f);
+export const removeAudio = (f) => deleteStored('audio', f);
+export const removeCover = (f) => deleteStored('covers', f);
 
+// Roll back anything uploaded in a request that ended with an error.
 export async function cleanupUploaded(files) {
   if (!files) return;
   const all = Object.values(files).flat();
-  await Promise.all(all.map((f) => fs.unlink(f.path).catch(() => {})));
+  await Promise.all(
+    all.map(async (f) => {
+      if (f.path) await fs.unlink(f.path).catch(() => {});
+      if (f.stored) await deleteStored(f.stored, f.filename);
+    })
+  );
 }
 
 export async function readAudioMeta(filePath) {

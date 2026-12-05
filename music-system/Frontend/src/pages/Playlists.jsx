@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, ListMusic, Trash2 } from 'lucide-react';
-import { api } from '../api.js';
+import { api, mediaUrl } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import Cover from '../components/Cover.jsx';
 import Empty from '../components/Empty.jsx';
@@ -56,7 +56,7 @@ export default function Playlists() {
             <div key={p._id} className="pl-card glass">
               <Link to={`/playlists/${p._id}`} className="pl-link">
                 <div className="mosaic">
-                  {p.covers.length ? p.covers.slice(0, 4).map((c, i) => <img key={i} src={c} alt="" />) : <div className="mosaic-empty"><ListMusic size={34} /></div>}
+                  {p.covers.length ? p.covers.slice(0, 4).map((c, i) => <img key={i} src={mediaUrl(c)} alt="" loading="lazy" />) : <div className="mosaic-empty"><ListMusic size={34} /></div>}
                 </div>
                 <strong className="truncate">{p.name}</strong>
                 <small className="muted">{p.songCount} {p.songCount === 1 ? 'song' : 'songs'}</small>

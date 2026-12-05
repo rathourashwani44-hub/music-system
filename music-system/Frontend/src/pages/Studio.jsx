@@ -23,6 +23,8 @@ function UploadForm({ albums, onDone }) {
     e.preventDefault();
     setError('');
     if (!audio) return setError('Choose an audio file first');
+    if (audio.size > 80 * 1024 * 1024) return setError('Audio file is larger than 80 MB');
+    if (cover && cover.size > 10 * 1024 * 1024) return setError('Cover image is larger than 10 MB');
     const fd = new FormData();
     Object.entries(fields).forEach(([k, v]) => v.trim() && fd.append(k, v.trim()));
     fd.append('audio', audio);
@@ -192,16 +194,16 @@ export default function Studio() {
         ) : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Song</th><th>Album</th>{isAdmin && <th>Uploaded by</th>}<th>Length</th><th>Plays</th><th>Likes</th><th><span className="sr">Actions</span></th></tr></thead>
+              <thead><tr><th>Song</th><th className="hide-sm">Album</th>{isAdmin && <th className="hide-md">Uploaded by</th>}<th className="hide-sm">Length</th><th className="hide-sm">Plays</th><th className="hide-sm">Likes</th><th><span className="sr">Actions</span></th></tr></thead>
               <tbody>
                 {songs.map((s) => (
                   <tr key={s._id}>
                     <td><div className="cell-song"><Cover src={s.coverUrl} seed={s.title} className="mini-cover" alt="" /><div><strong className="truncate">{s.title}</strong><small className="muted truncate">{s.artist}</small></div></div></td>
-                    <td className="muted">{s.album?.title || '—'}</td>
-                    {isAdmin && <td className="muted">{s.uploadedBy ? (String(s.uploadedBy) === user.id ? 'You' : 'Another user') : 'Removed user'}</td>}
-                    <td className="muted">{fmtTime(s.duration)}</td>
-                    <td>{s.plays}</td>
-                    <td>{s.likes}</td>
+                    <td className="muted hide-sm">{s.album?.title || '—'}</td>
+                    {isAdmin && <td className="muted hide-md">{s.uploadedBy ? (String(s.uploadedBy) === user.id ? 'You' : 'Another user') : 'Removed user'}</td>}
+                    <td className="muted hide-sm">{fmtTime(s.duration)}</td>
+                    <td className="hide-sm">{s.plays}</td>
+                    <td className="hide-sm">{s.likes}</td>
                     <td className="actions">
                       <button className="icon-btn" onClick={() => setEditing(s)} aria-label={`Edit ${s.title}`}><Pencil size={17} /></button>
                       <button className="icon-btn danger" onClick={() => remove(s)} aria-label={`Delete ${s.title}`}><Trash2 size={17} /></button>

@@ -93,7 +93,7 @@ export default function Admin() {
         {users === null ? <p className="muted pad">Loading…</p> : users.length === 0 ? <Empty title="No users match" /> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th><span className="sr">Actions</span></th></tr></thead>
+              <thead><tr><th>User</th><th>Role</th><th>Status</th><th className="hide-sm">Joined</th><th><span className="sr">Actions</span></th></tr></thead>
               <tbody>
                 {users.map((u) => {
                   const self = u.id === me.id;
@@ -115,7 +115,7 @@ export default function Admin() {
                           {u.isActive ? 'Active' : 'Deactivated'}
                         </button>
                       </td>
-                      <td className="muted">{new Date(u.createdAt).toLocaleDateString()}</td>
+                      <td className="muted hide-sm">{new Date(u.createdAt).toLocaleDateString()}</td>
                       <td className="actions">
                         <button className="icon-btn danger" disabled={self} onClick={() => remove(u)} aria-label={`Delete ${u.username}`}><Trash2 size={17} /></button>
                       </td>

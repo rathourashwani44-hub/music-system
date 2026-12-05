@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api, mediaUrl } from '../api.js';
+import { api, mediaUrl, streamUrl } from '../api.js';
 
 const PlayerContext = createContext(null);
 export const usePlayer = () => useContext(PlayerContext);
@@ -31,11 +31,10 @@ export function PlayerProvider({ children }) {
   const loadAndPlay = useCallback(
     (song) => {
       setError('');
-      audio.crossOrigin = 'use-credentials';
-      audio.src = mediaUrl(song.streamUrl);
+      audio.src = streamUrl(song.streamUrl);
       setTime(0);
       setDuration(song.duration || 0);
-      audio.play().catch(() => setPlaying(false));
+      audio.play().catch((e) => { if (e?.name !== 'AbortError') setPlaying(false); });
       api
         .post(`/songs/${song._id}/play`)
         .then(() => setPlaysVersion((v) => v + 1))

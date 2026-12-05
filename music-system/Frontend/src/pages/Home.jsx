@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Pause, Heart, Disc3, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
-import { api, fmtTime, timeAgo } from '../api.js';
+import { api, fmtTime, timeAgo, mediaUrl } from '../api.js';
 import { usePlayer } from '../context/PlayerContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLike } from '../hooks.js';
@@ -21,7 +21,7 @@ function Hero({ songs }) {
   return (
     <section className="hero" key={song._id} aria-label="Trending song">
       <div className="hero-bg">
-        {song.coverUrl && <img src={song.coverUrl} alt="" />}
+        {song.coverUrl && <img src={mediaUrl(song.coverUrl)} alt="" />}
       </div>
       <div className="hero-shade" />
       <span className="chip trending"><Flame size={14} /> Trending Song</span>

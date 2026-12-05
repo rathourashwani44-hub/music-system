@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, onUnauthorized } from '../api.js';
+import { api, onUnauthorized, setToken } from '../api.js';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -19,18 +19,21 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const d = await api.post('/auth/login', { email, password });
+    setToken(d.token);
     setUser(d.user);
     return d.user;
   }, []);
 
   const register = useCallback(async (payload) => {
     const d = await api.post('/auth/register', payload);
+    setToken(d.token);
     setUser(d.user);
     return d.user;
   }, []);
 
   const logout = useCallback(async () => {
     await api.post('/auth/logout').catch(() => {});
+    setToken('');
     setUser(null);
   }, []);
 
