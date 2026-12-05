@@ -4,6 +4,22 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || ''
 ).replace(/\/$/, '');
 
+export const mediaUrl = (path) => {
+  if (!path) return '';
+
+  // Already an absolute URL
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  if (!API_BASE_URL) {
+    console.error('VITE_API_URL is not configured');
+    return path;
+  }
+
+  return new URL(path, `${API_BASE_URL}/`).href;
+};
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);

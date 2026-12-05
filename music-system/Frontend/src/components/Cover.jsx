@@ -1,9 +1,6 @@
 
 import { Music2 } from 'lucide-react';
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || ''
-).replace(/\/$/, '');
+import { mediaUrl } from '../api.js';
 
 const PALETTES = [
   ['#5b3a7d', '#d8788f'],
@@ -13,18 +10,6 @@ const PALETTES = [
   ['#5a3e6f', '#e58e9a'],
   ['#34506e', '#e3b178'],
 ];
-
-function getCoverUrl(src) {
-  if (!src) return '';
-
-  // Already an absolute URL
-  if (/^https?:\/\//i.test(src)) {
-    return src;
-  }
-
-  // Convert relative path into Render backend URL
-  return `${API_BASE_URL}${src.startsWith('/') ? '' : '/'}${src}`;
-}
 
 export default function Cover({
   src,
@@ -36,7 +21,7 @@ export default function Cover({
     return (
       <img
         className={`cover ${className}`}
-        src={getCoverUrl(src)}
+        src={mediaUrl(src)}
         alt={alt}
         loading="lazy"
         draggable="false"
